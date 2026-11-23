@@ -757,7 +757,7 @@
 
     <!-- Application Script -->
     <script>
-        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwuM8ArTGIfIEWijG8OUSROP2g9b5eDDQTwISLAieSmlREJTjBW_U72_U19wIfI965hPQ/exec"; 
+        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwP_Nzlb0PdCkJ_8vPakDww_rxTUJl6kSOXXpxID8oHNtmK1LAY87Xs1qO61pVJzu0Spg/exec"; 
         const ADMIN_PIN = "kik2026"; 
 
         let tableData = [];
@@ -853,6 +853,7 @@
         function mapIncomingRecord(r) {
             return {
                 RowIdx: r.RowIdx,
+                IdRekod: (r['IdRekod'] || r['RECORD ID'] || '').toString().trim(),
                 'DATE HARVEST': r['HARVEST DATE'] || r['DATE HARVEST'] || r['Harvest Date'] || '',
                 Bahan: r['MATERIAL (ERROR DETAILS)'] || r['MATERIAL'] || r['Bahan'] || '',
                 Editor: normalizeEditorName(r['EDITOR'] || r['Editor']),
@@ -1145,6 +1146,14 @@
             const tableContainer = document.querySelector('.overflow-auto.bg-white');
             const currentScroll = tableContainer ? tableContainer.scrollTop : 0;
 
+            // Kira kekerapan ID untuk mencari rekod berulang (Duplicate Tracker)
+            const idCounts = {};
+            tableData.forEach(r => {
+                if (r.IdRekod) {
+                    idCounts[r.IdRekod] = (idCounts[r.IdRekod] || 0) + 1;
+                }
+            });
+
             let folderTotal = tableData.filter(row => {
                 const isFragment = !isValidRecord(row.Bahan);
                 if (activeUnit === 'Complete') return (row.Status === 'Complete');
@@ -1181,6 +1190,13 @@
             const rowsHTML = paginatedData.map((row, index) => {
                 const statusClean = row.Status || 'Pending';
                 
+                // Pemeriksaan Duplicate dan Highlight Kuning
+                const isDuplicate = row.IdRekod && idCounts[row.IdRekod] > 1;
+                const duplicateWarning = isDuplicate ? `<span class="bg-yellow-400 text-yellow-900 text-[10px] px-2 py-1.5 rounded-lg ml-2 font-bold shadow-sm inline-flex items-center gap-1 border border-yellow-500" title="Ada rekod lain dengan ID yang sama. Semak perbezaan MARC."><i class="fa-solid fa-triangle-exclamation"></i> DUPLICATE</span>` : '';
+                const rowClass = isDuplicate 
+                    ? "table-row bg-yellow-50 hover:bg-yellow-100/80 border-b border-yellow-200 transition-colors"
+                    : "table-row hover:bg-slate-50/80 border-b border-slate-100 transition-colors";
+
                 const statusClass = statusClean === 'Complete' ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-red-700 bg-red-50 border-red-200';
                 
                 const dateHarvest = row['DATE HARVEST'] || row['Date Harvest'] || row.DATE_HARVEST || '-';
@@ -1232,14 +1248,17 @@
                 }
 
                 return `
-                <tr class="table-row hover:bg-slate-50/80 border-b border-slate-100 transition-colors" data-rowidx="${row.RowIdx}" data-bil="${displayNo}">
+                <tr class="${rowClass}" data-rowidx="${row.RowIdx}" data-bil="${displayNo}">
                     <td class="px-5 py-5 font-bold text-slate-900 align-top text-center">${displayNo}</td>
                     <td class="px-5 py-5 font-mono text-[11px] text-emerald-600 font-semibold align-top text-center">${dateHarvest}</td>
                     <td class="px-5 py-5 align-top max-w-[300px]">
                         ${formatBahanColumn(row.Bahan)}
-                        <button onclick="viewDetails('${row.RowIdx}')" class="text-blue-600 hover:text-white hover:bg-blue-600 text-[10px] font-bold flex items-center gap-1.5 transition-all bg-blue-50/50 border border-blue-200 hover:border-blue-600 px-3 py-1.5 rounded-lg inline-flex mt-2 shadow-sm">
-                            <i data-lucide="eye" class="w-3.5 h-3.5"></i> View MARC Details
-                        </button>
+                        <div class="flex items-center mt-2">
+                            <button onclick="viewDetails('${row.RowIdx}')" class="text-blue-600 hover:text-white hover:bg-blue-600 text-[10px] font-bold flex items-center gap-1.5 transition-all bg-blue-50/50 border border-blue-200 hover:border-blue-600 px-3 py-1.5 rounded-lg shadow-sm">
+                                <i data-lucide="eye" class="w-3.5 h-3.5"></i> View MARC Details
+                            </button>
+                            ${duplicateWarning}
+                        </div>
                     </td>
                     <td class="px-5 py-5 align-top text-center">
                         <select class="${editorSelectClass}" data-field="Editor" ${disabledAttr}>
