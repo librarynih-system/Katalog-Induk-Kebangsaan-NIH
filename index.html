@@ -702,6 +702,19 @@
                         </button>
                     </div>
 
+                    <!-- Penyelamat ID Hilang Sifar (Lebar Penuh) -->
+                    <div class="bg-purple-50/50 border border-purple-200/50 rounded-xl p-5 flex flex-col md:flex-row gap-4 h-full md:col-span-2 items-center justify-between shadow-sm">
+                        <div>
+                            <h4 class="font-bold text-purple-900 text-sm flex items-center gap-2">
+                                <i data-lucide="life-buoy" class="w-5 h-5 text-purple-600"></i> Restore Missing IDs (Auto-Fix)
+                            </h4>
+                            <p class="text-xs text-purple-700/80 leading-relaxed font-medium mt-1">Mengimbas dan memulihkan angka sifar (0) yang dihilangkan oleh Google Sheet pada awal nombor RECORD ID rekod-rekod lama.</p>
+                        </div>
+                        <button id="btn-restore-ids" class="shrink-0 bg-purple-600 hover:bg-purple-700 text-white px-6 py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg w-full md:w-auto">
+                            <i data-lucide="wrench" class="w-4 h-4"></i> RESTORE IDs
+                        </button>
+                    </div>
+
                     <!-- Seksyen Branding UI (Lebar Penuh) -->
                     <div class="bg-white border border-slate-200 rounded-xl p-5 flex flex-col gap-3 h-full md:col-span-2 shadow-sm">
                         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -757,7 +770,7 @@
 
     <!-- Application Script -->
     <script>
-        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzTgg1C3gkEk7PI8SIwY_9EYFVGtm9LXpyxoQ38_LmLkdo4zSk38gyRVT_tA1WhIODKkQ/exec"; 
+        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxOS3HY5ng1DZwwPCrCvwOEZVZ9TbXyeVs2dPPpjN6YP8hWRXUiVaIwhpbZkjKi2X8r9w/exec"; 
         const ADMIN_PIN = "kik2026"; 
 
         let tableData = [];
@@ -1607,6 +1620,46 @@
                     if(data.status === 'success') {
                         showToast(data.message, "success", true);
                         // Refresh data terbaru (sebab beratus baris mungkin dah ghaib)
+                        const response = await fetch(GAS_WEB_APP_URL);
+                        const resJson = await response.json();
+                        if(resJson.status === 'success') {
+                            tableData = resJson.data.map(mapIncomingRecord);
+                            if(activeUnit) applyFilters(); 
+                            else showDashboard();
+                        }
+                    } else {
+                        showToast(data.message, "error", true);
+                    }
+                }
+            } catch(e) {
+                showToast("System error: " + e.message, "error", true);
+            } finally {
+                loader.style.opacity = '0';
+                setTimeout(() => loader.style.display = 'none', 500);
+                isImporting = false;
+            }
+        });
+
+        // FUNGSI PENGGERAK UNTUK BUTANG RESTORE IDs
+        document.getElementById('btn-restore-ids')?.addEventListener('click', async () => {
+            isImporting = true;
+            closeModal('admin-modal');
+            const loader = document.getElementById('app-loader');
+            loader.querySelector('h3').textContent = "Restoring IDs...";
+            loader.querySelector('p').textContent = "Scanning the database to recover missing leading zeros from old records. Please wait.";
+            loader.style.opacity = '1';
+            loader.style.display = 'flex';
+
+            try {
+                if(GAS_WEB_APP_URL === "PASTE_WEB_APP_URL_HERE") {
+                    await new Promise(r => setTimeout(r, 1500));
+                    showToast("Restore Simulation Successful.", "success", true);
+                } else {
+                    const res = await fetch(`${GAS_WEB_APP_URL}?action=restore_ids`, { method: 'GET' });
+                    const data = await res.json();
+                    
+                    if(data.status === 'success') {
+                        showToast(data.message, "success", true);
                         const response = await fetch(GAS_WEB_APP_URL);
                         const resJson = await response.json();
                         if(resJson.status === 'success') {
