@@ -770,7 +770,7 @@
 
     <!-- Application Script -->
     <script>
-        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxOS3HY5ng1DZwwPCrCvwOEZVZ9TbXyeVs2dPPpjN6YP8hWRXUiVaIwhpbZkjKi2X8r9w/exec"; 
+        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxcajxUJQ-9Lc3csf64XqfgaRlOSsqmZkxFPRF7ODPGi04DMtyk9IOvVCRf9rJGsDkf8Q/exec"; 
         const ADMIN_PIN = "kik2026"; 
 
         let tableData = [];
@@ -787,7 +787,7 @@
         let currentTab = 'tasks';
         let lastSaveTime = 0; 
         
-        const listUnits = ["Auto Import", "UPK", "UPKK", "UPMD", "ITEM"];
+        const listUnits = ["Auto Import", "UPK", "UPKK", "UPMD"];
         
         const listEditors = [
             "Sistem", "Library admin", 
@@ -861,6 +861,32 @@
             if (!bahan) return false;
             let text = bahan.toUpperCase();
             return text.includes('LEADER') || text.includes('=LDR') || text.includes('LDR ') || text.includes('ERROR LIST:');
+        }
+
+        // Pengesan automatik 5-tag backlog (ITEM) di peringkat Dashboard
+        function isItemBacklog(recordContent) {
+            if (!recordContent) return false;
+            let leaderIndex = recordContent.indexOf('LEADER');
+            if (leaderIndex === -1) leaderIndex = recordContent.indexOf('=LDR');
+            if (leaderIndex === -1) leaderIndex = recordContent.indexOf('LDR ');
+            
+            let marcPart = leaderIndex !== -1 ? recordContent.substring(leaderIndex) : recordContent;
+            
+            let tagsFound = new Set();
+            let marcLines = marcPart.split(/\r?\n/);
+            for (let line of marcLines) {
+                let tMatch = line.match(/^(?:=)?([0-9]{3})\s/);
+                if (tMatch) tagsFound.add(tMatch[1]);
+            }
+            
+            let tagsArray = Array.from(tagsFound).sort();
+            let requiredTags = ["001", "008", "090", "245", "999"];
+            
+            return tagsArray.join(',') === requiredTags.join(',');
+        }
+
+        function isItemRecord(r) {
+            return r.Unit === 'ITEM' || (r.Unit === 'UPKK' && isItemBacklog(r.Bahan));
         }
 
         function mapIncomingRecord(r) {
@@ -1027,7 +1053,8 @@
             let unitRecords = tableData.filter(r => {
                 const isFragment = !isValidRecord(r.Bahan);
                 if (isFragment) return false;
-                if (unitName === 'Item') return r.Unit === 'ITEM';
+                if (unitName === 'Item') return isItemRecord(r);
+                if (unitName === 'UPKK') return r.Unit === 'UPKK' && !isItemBacklog(r.Bahan);
                 if (unitName === 'Quarantine') return (!r.Unit || r.Unit === 'Auto Import' || r.Unit === 'Quarantine');
                 return r.Unit === unitName;
             });
@@ -1074,10 +1101,10 @@
                 
                 if (!isFragment) {
                     const u = r.Unit;
-                    if (u === 'UPK') upk++;
+                    if (isItemRecord(r)) item++;
+                    else if (u === 'UPK') upk++;
                     else if (u === 'UPKK') upkk++;
                     else if (u === 'UPMD') upmd++;
-                    else if (u === 'ITEM') item++; 
                 }
             });
             
@@ -1116,11 +1143,14 @@
                 if (activeUnit === 'Complete') {
                     matchUnit = (row.Status === 'Complete'); 
                 } else if (activeUnit === 'Item') {
-                    matchUnit = !isFragment && (row.Unit === 'ITEM');
+                    matchUnit = !isFragment && isItemRecord(row);
                 } else if (activeUnit === 'Quarantine') {
                     matchUnit = !isFragment && (!row.Unit || row.Unit === 'Auto Import' || row.Unit === 'Quarantine');
                 } else {
                     matchUnit = !isFragment && (row.Unit === activeUnit);
+                    if (activeUnit === 'UPKK') {
+                        matchUnit = matchUnit && !isItemBacklog(row.Bahan);
+                    }
                     
                     if (currentTab === 'tasks') {
                         matchUnit = matchUnit && (row.FinalDet !== 'Approve');
@@ -1170,10 +1200,13 @@
             let folderTotal = tableData.filter(row => {
                 const isFragment = !isValidRecord(row.Bahan);
                 if (activeUnit === 'Complete') return (row.Status === 'Complete');
-                if (activeUnit === 'Item') return !isFragment && (row.Unit === 'ITEM');
+                if (activeUnit === 'Item') return !isFragment && isItemRecord(row);
                 if (activeUnit === 'Quarantine') return !isFragment && (!row.Unit || row.Unit === 'Auto Import' || row.Unit === 'Quarantine');
                 
                 let matchUnit = !isFragment && (row.Unit === activeUnit);
+                if (activeUnit === 'UPKK') {
+                    matchUnit = matchUnit && !isItemBacklog(row.Bahan);
+                }
                 if (currentTab === 'tasks') {
                     matchUnit = matchUnit && (row.FinalDet !== 'Approve');
                 } else if (currentTab === 'approved') {
@@ -1405,9 +1438,12 @@
                 if (activeUnit === 'Complete') {
                     matchesCurrentFolder = (record.Status === 'Complete');
                 } else if (activeUnit === 'Item') {
-                    matchesCurrentFolder = (record.Status !== 'Complete' && record.Unit === 'ITEM');
+                    matchesCurrentFolder = isItemRecord(record);
                 } else {
                     matchesCurrentFolder = (record.Unit === activeUnit);
+                    if (activeUnit === 'UPKK') {
+                        matchesCurrentFolder = matchesCurrentFolder && !isItemBacklog(record.Bahan);
+                    }
                     if (currentTab === 'tasks') {
                         matchesCurrentFolder = matchesCurrentFolder && (record.FinalDet !== 'Approve');
                     } else if (currentTab === 'approved') {
