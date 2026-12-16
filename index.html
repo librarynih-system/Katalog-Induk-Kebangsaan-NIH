@@ -952,7 +952,9 @@
         }
         
         async function pollBackgroundData() {
-            if (isPolling || isSaving || isImporting || document.querySelector('.is-editing') || (document.activeElement && document.activeElement.closest('#table-body')) || (Date.now() - lastSaveTime < 10000)) {
+            // Hanya hentikan auto-refresh jika pengguna benar-benar sedang menyunting baris (elak terhenti jika sekadar klik butang di jadual)
+            const isFocusingFormControl = document.activeElement && document.activeElement.closest('#table-body') && ['SELECT', 'INPUT', 'TEXTAREA'].includes(document.activeElement.tagName);
+            if (isPolling || isSaving || isImporting || document.querySelector('.is-editing') || isFocusingFormControl || (Date.now() - lastSaveTime < 10000)) {
                 return;
             }
             
@@ -966,8 +968,13 @@
                     
                     const currentDataStr = JSON.stringify(tableData);
                     const newDataStr = JSON.stringify(newDataFormatted);
+                    const currentManualKey = Array.from(manualItemIds).sort().join(',') + '|' + Array.from(manualExcludedItemIds).sort().join(',');
+                    const incomingManualKey = resJson.settings
+                        ? String(resJson.settings['Manual_Item_IDs'] || '').replace(/^'/, '').split(',').map(s => s.trim()).filter(Boolean).sort().join(',') + '|' +
+                          String(resJson.settings['Manual_Excluded_Item_IDs'] || '').replace(/^'/, '').split(',').map(s => s.trim()).filter(Boolean).sort().join(',')
+                        : currentManualKey;
                     
-                    if (currentDataStr !== newDataStr) {
+                    if (currentDataStr !== newDataStr || currentManualKey !== incomingManualKey) {
                         tableData = newDataFormatted;
                         if (resJson.settings) {
                             applySettings(resJson.settings, false);
@@ -978,7 +985,9 @@
                         document.getElementById('total-loaded').textContent = tableData.length.toLocaleString();
                         
                         if (activeUnit) {
-                            applyFilters(); 
+                            // Kemas kini 5 kad statistik di bahagian atas folder secara langsung & kekalkan halaman semasa
+                            updateUnitDashboard(activeUnit);
+                            applyFilters(true); 
                         }
                     }
                 }
@@ -1162,7 +1171,7 @@
             });
         }
 
-        function applyFilters() {
+        function applyFilters(preservePage = false) {
             const search = DOM.search.value.toLowerCase();
             const editor = DOM.filterEditor.value;
 
@@ -1211,12 +1220,14 @@
                 });
             }
 
-            currentPage = 1;
+            if (preservePage !== true) {
+                currentPage = 1;
+            }
             renderTable();
         }
 
-        DOM.search.addEventListener('input', applyFilters);
-        DOM.filterEditor.addEventListener('change', applyFilters);
+        DOM.search.addEventListener('input', () => applyFilters(false));
+        DOM.filterEditor.addEventListener('change', () => applyFilters(false));
 
         function renderTable() {
             const tableContainer = document.querySelector('.overflow-auto.bg-white');
