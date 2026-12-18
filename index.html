@@ -346,7 +346,7 @@
                             </div>
                         </div>
 
-                        <!-- Sub-Folder ITEM (Nested Inside UPKK) -->
+                        <!-- Sub-Folder THESIS KKM (Nested Inside UPKK) -->
                         <div onclick="event.stopPropagation(); showUnit('Item')" class="mt-2 bg-gradient-to-r from-orange-400 to-orange-500 rounded-xl p-0.5 shadow-md relative group/item hover:-translate-y-1 transition-transform z-20 cursor-pointer">
                             <div class="bg-white/95 backdrop-blur-sm rounded-[10px] p-3 flex items-center justify-between">
                                 <div class="flex items-center gap-3">
@@ -355,10 +355,10 @@
                                     </div>
                                     <div>
                                         <div class="flex items-center gap-1.5">
-                                            <h5 class="font-extrabold text-slate-800 text-[13px] leading-none">ITEM</h5>
+                                            <h5 class="font-extrabold text-slate-800 text-[13px] leading-none">THESIS KKM</h5>
                                             <span class="bg-red-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded shadow-sm leading-none">NEW</span>
                                         </div>
-                                        <p class="text-[9px] text-slate-500 font-bold uppercase mt-1 leading-none">Unassigned Items</p>
+                                        <p class="text-[9px] text-slate-500 font-bold uppercase mt-1 leading-none">Thesis KKM Records</p>
                                     </div>
                                 </div>
                                 <p class="text-xl font-black text-orange-600" id="count-item">0</p>
@@ -483,7 +483,7 @@
                 </div>
             </div>
 
-            <!-- SUBFOLDER ITEM (Akan terpapar bila pengguna masuk ke UPKK sahaja) -->
+            <!-- SUBFOLDER THESIS KKM (Akan terpapar bila pengguna masuk ke UPKK sahaja) -->
             <div id="subfolder-container" class="hidden grid-cols-1 md:grid-cols-4 gap-4 font-sans shrink-0">
                 <div onclick="showUnit('Item')" class="bg-gradient-to-r from-orange-400 to-orange-500 rounded-2xl p-0.5 shadow-md cursor-pointer hover:-translate-y-1 transition-transform group">
                     <div class="bg-white/95 backdrop-blur-sm rounded-[14px] p-4 flex items-center justify-between h-full">
@@ -493,10 +493,10 @@
                             </div>
                             <div>
                                 <div class="flex items-center gap-2">
-                                    <h5 class="font-extrabold text-slate-800 text-lg leading-none">ITEM</h5>
+                                    <h5 class="font-extrabold text-slate-800 text-lg leading-none">THESIS KKM</h5>
                                     <span class="bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-sm">NEW</span>
                                 </div>
-                                <p class="text-xs text-slate-500 font-bold uppercase mt-1">Unassigned Items</p>
+                                <p class="text-xs text-slate-500 font-bold uppercase mt-1">Thesis KKM Records</p>
                             </div>
                         </div>
                         <div class="text-right">
@@ -770,7 +770,7 @@
 
     <!-- Application Script -->
     <script>
-        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbypium7b0U_y53R6WgHwwA8-HDTpPcLmKYlbUBpLSebxk3O0i-jRUnFzNrqumT4JOgRJQ/exec"; 
+        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxdAVPq2RA-98cM4-TAVOyzki6MOMBmBnhA_mP9u-ncz71VPxLMYzmTHJqaHGBjkJ4RHg/exec"; 
         const ADMIN_PIN = "kik2026"; 
 
         let tableData = [];
@@ -787,8 +787,8 @@
         let currentTab = 'tasks';
         let lastSaveTime = 0; 
         
-        // Senarai Unit (Termasuk UPKK - ITEM untuk pengelasan manual ke folder ITEM)
-        const listUnits = ["Auto Import", "UPK", "UPKK", "UPKK - ITEM", "UPMD"];
+        // Senarai Unit (Termasuk UPKK - THESIS KKM untuk pengelasan manual ke folder THESIS KKM)
+        const listUnits = ["Auto Import", "UPK", "UPKK", "UPKK - THESIS KKM", "UPMD"];
         
         // Set penanda manual dari tab 'Tetapan' (Cara A)
         let manualItemIds = new Set();
@@ -1260,7 +1260,7 @@
             }).length;
 
             let baseTitle = '';
-            if (activeUnit === 'Item') baseTitle = 'ITEM (New/Unassigned)';
+            if (activeUnit === 'Item') baseTitle = 'THESIS KKM (UPKK)';
             else if (activeUnit === 'Quarantine') baseTitle = 'QUARANTINE (System Confused)';
             else if (activeUnit === 'Complete') baseTitle = 'COMPLETED ARCHIVE';
             else baseTitle = `Unit ${activeUnit}`;
@@ -1358,7 +1358,7 @@
                     </td>
                     <td class="px-5 py-5 align-top text-center">
                         <select class="${unitSelectClass}" data-field="Unit" ${disabledAttr}>
-                            ${generateOptions(listUnits, isItemRecord(row) ? 'UPKK - ITEM' : row.Unit)}
+                            ${generateOptions(listUnits, isItemRecord(row) ? 'UPKK - THESIS KKM' : row.Unit)}
                         </select>
                     </td>
                     <td class="px-5 py-5 align-top text-center">
@@ -1475,7 +1475,7 @@
                 record.Editor = normalizeEditorName(newEditor);
 
                 const recKey = getRecordKey(record);
-                if (newUnit === 'UPKK - ITEM') {
+                if (newUnit === 'UPKK - THESIS KKM' || newUnit === 'UPKK - ITEM') {
                     record.Unit = 'UPKK';
                     manualItemIds.add(recKey);
                     manualExcludedItemIds.delete(recKey);
@@ -2373,7 +2373,7 @@
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, "Records Data");
             
-            let folderName = activeUnit === 'Complete' ? 'Completed_Archive' : (activeUnit === 'Item' ? 'New_Unassigned' : activeUnit);
+            let folderName = activeUnit === 'Complete' ? 'Completed_Archive' : (activeUnit === 'Item' ? 'THESIS_KKM' : activeUnit);
             const fileName = `Records_${folderName}_${new Date().toISOString().slice(0,10)}.xlsx`;
             
             XLSX.writeFile(wb, fileName);
