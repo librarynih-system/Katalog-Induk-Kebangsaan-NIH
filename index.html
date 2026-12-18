@@ -462,10 +462,12 @@
                         <option value="Approve">Approve</option>
                     </select>
 
-                    <!-- Filter Harvest Date -->
-                    <select id="filter-harvest" class="text-xs bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:bg-white focus:border-blue-500 min-w-[150px] font-bold text-slate-700 shadow-sm transition-all appearance-none pr-9" style="background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2364748b%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 0.5rem center; background-size: 1.1em;">
-                        <option value="All">All Harvest Dates</option>
-                    </select>
+                    <!-- Filter Harvest Date (Kalendar 1 Tarikh) -->
+                    <div class="inline-flex items-center gap-2 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-1.5 focus-within:ring-2 focus-within:ring-blue-500/30 focus-within:bg-white focus-within:border-blue-500 shadow-sm transition-all" title="Filter by Harvest Date">
+                        <i class="fa-regular fa-calendar text-emerald-600 text-xs"></i>
+                        <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider hidden sm:inline">Harvest:</span>
+                        <input type="date" id="filter-harvest" class="text-xs bg-transparent font-bold text-slate-700 outline-none cursor-pointer">
+                    </div>
 
                     <!-- Filter Error Tag -->
                     <select id="filter-error-tag" class="text-xs bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:bg-white focus:border-blue-500 min-w-[140px] font-bold text-slate-700 shadow-sm transition-all appearance-none pr-9" style="background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2364748b%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 0.5rem center; background-size: 1.1em;">
@@ -1119,7 +1121,7 @@
             DOM.search.value = '';
             DOM.filterEditor.value = 'All';
             if (DOM.filterStatus) DOM.filterStatus.value = 'All';
-            if (DOM.filterHarvest) DOM.filterHarvest.value = 'All';
+            if (DOM.filterHarvest) DOM.filterHarvest.value = '';
             if (DOM.filterErrorTag) DOM.filterErrorTag.value = 'All';
             if (DOM.filterDuplicate) DOM.filterDuplicate.checked = false;
         }
@@ -1268,31 +1270,6 @@
                 DOM.filterEditor.value = prevEditor;
             }
 
-            // Jana senarai Tarikh Harvest unik (disusun dari paling baharu ke lama)
-            if (DOM.filterHarvest) {
-                const prevHarvest = DOM.filterHarvest.value || 'All';
-                const harvestSet = new Set();
-                tableData.forEach(r => {
-                    const hd = String(r['DATE HARVEST'] || '').trim();
-                    if (hd && hd !== '-') harvestSet.add(hd);
-                });
-                const sortedHarvest = Array.from(harvestSet).sort((a, b) => {
-                    const toNum = (d) => {
-                        const p = d.split('/');
-                        return p.length === 3 ? parseInt(p[2] + p[1].padStart(2, '0') + p[0].padStart(2, '0')) : 0;
-                    };
-                    return toNum(b) - toNum(a);
-                });
-
-                DOM.filterHarvest.innerHTML = '<option value="All">All Harvest Dates</option>';
-                sortedHarvest.forEach(dt => {
-                    DOM.filterHarvest.insertAdjacentHTML('beforeend', `<option value="${dt}">${dt}</option>`);
-                });
-                if (Array.from(DOM.filterHarvest.options).some(o => o.value === prevHarvest)) {
-                    DOM.filterHarvest.value = prevHarvest;
-                }
-            }
-
             // Jana senarai Jenis Tag Ralat unik (cth: 100, 245, 090)
             if (DOM.filterErrorTag) {
                 const prevTag = DOM.filterErrorTag.value || 'All';
@@ -1316,9 +1293,18 @@
             const search = DOM.search.value.toLowerCase();
             const editor = DOM.filterEditor.value;
             const statusFilter = DOM.filterStatus ? DOM.filterStatus.value : 'All';
-            const harvestFilter = DOM.filterHarvest ? DOM.filterHarvest.value : 'All';
+            const harvestFilterRaw = DOM.filterHarvest ? DOM.filterHarvest.value : '';
             const errorTagFilter = DOM.filterErrorTag ? DOM.filterErrorTag.value : 'All';
             const duplicateOnly = DOM.filterDuplicate ? DOM.filterDuplicate.checked : false;
+
+            // Tukar format input kalendar (YYYY-MM-DD) kepada dd/MM/yyyy untuk padanan data
+            let harvestFilterFormatted = '';
+            if (harvestFilterRaw) {
+                const hParts = harvestFilterRaw.split('-');
+                if (hParts.length === 3) {
+                    harvestFilterFormatted = `${hParts[2]}/${hParts[1]}/${hParts[0]}`;
+                }
+            }
 
             // Kira ID berulang sekali sahaja jika penapis Duplicate diaktifkan
             let duplicateIdSet = null;
@@ -1344,7 +1330,12 @@
                 else if (statusFilter === 'Awaiting approval') matchStatus = (row.FinalDet === 'Awaiting approval');
                 else if (statusFilter === 'Approve') matchStatus = (row.FinalDet === 'Approve');
 
-                const matchHarvest = harvestFilter === 'All' || String(row['DATE HARVEST'] || '').trim() === harvestFilter;
+                let rowHarvestNorm = String(row['DATE HARVEST'] || '').trim();
+                const rhParts = rowHarvestNorm.split('/');
+                if (rhParts.length === 3) {
+                    rowHarvestNorm = `${rhParts[0].padStart(2, '0')}/${rhParts[1].padStart(2, '0')}/${rhParts[2]}`;
+                }
+                const matchHarvest = !harvestFilterFormatted || rowHarvestNorm === harvestFilterFormatted;
                 const matchErrorTag = errorTagFilter === 'All' || extractErrorTagsFromBahan(row.Bahan).includes(errorTagFilter);
                 const matchDuplicate = !duplicateOnly || (row.IdRekod && duplicateIdSet.has(row.IdRekod));
                 
