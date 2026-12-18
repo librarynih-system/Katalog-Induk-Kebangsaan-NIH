@@ -415,31 +415,73 @@
         <!-- PANDANGAN SENARAI JADUAL -->
         <div id="list-view" class="hidden flex-col gap-5">
             
-            <div class="flex flex-col lg:flex-row justify-between items-center gap-4 flex-shrink-0 bg-white/90 backdrop-blur-sm p-5 rounded-2xl border border-slate-200/60 shadow-sm font-sans">
-                <div class="flex items-center gap-4 w-full lg:w-auto">
-                    <button id="btn-back-nav" onclick="handleBackButton()" class="bg-slate-50 border border-slate-200 hover:bg-slate-100 text-slate-700 p-2.5 rounded-xl transition-all shadow-sm hover:shadow" title="Back to Dashboard">
-                        <i data-lucide="arrow-left" class="w-5 h-5"></i>
-                    </button>
-                    <div>
-                        <h3 id="current-unit-title" class="text-2xl font-black text-navy tracking-tight">Folder: UPK</h3>
-                        <p class="text-[11px] font-bold text-blue-600 uppercase tracking-widest mt-0.5">Task Record List</p>
+            <div class="flex flex-col gap-4 flex-shrink-0 bg-white/90 backdrop-blur-sm p-5 rounded-2xl border border-slate-200/60 shadow-sm font-sans">
+                <!-- Baris Atas: Tajuk Folder, Carian & Muat Turun -->
+                <div class="flex flex-col lg:flex-row justify-between items-center gap-4">
+                    <div class="flex items-center gap-4 w-full lg:w-auto">
+                        <button id="btn-back-nav" onclick="handleBackButton()" class="bg-slate-50 border border-slate-200 hover:bg-slate-100 text-slate-700 p-2.5 rounded-xl transition-all shadow-sm hover:shadow" title="Back to Dashboard">
+                            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                        </button>
+                        <div>
+                            <h3 id="current-unit-title" class="text-2xl font-black text-navy tracking-tight">Folder: UPK</h3>
+                            <p class="text-[11px] font-bold text-blue-600 uppercase tracking-widest mt-0.5">Task Record List</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3 w-full lg:w-auto">
+                        <div class="relative flex-1 lg:w-80">
+                            <i data-lucide="search" class="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+                            <input type="text" id="search-input" placeholder="Search ID, Material or Editor..." 
+                                class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200/80 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:bg-white focus:border-blue-500 transition-all shadow-inner font-medium placeholder-slate-400">
+                        </div>
+
+                        <button onclick="downloadUnitExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl transition-all shadow-sm hover:shadow-md flex items-center gap-2 whitespace-nowrap text-sm font-bold" title="Download Records for this Folder to Excel">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span class="hidden md:inline">Download Excel</span>
+                        </button>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-4 w-full lg:w-auto overflow-x-auto">
-                    <div class="relative w-72">
-                        <i data-lucide="search" class="absolute left-3.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-400"></i>
-                        <input type="text" id="search-input" placeholder="Search Material or Editor..." 
-                            class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200/80 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:bg-white focus:border-blue-500 transition-all shadow-inner font-medium placeholder-slate-400">
+                <!-- Baris Bawah: Penapis Lanjutan (Editor, Status, Tarikh Harvest, Tag Ralat & Duplicate) -->
+                <div class="flex flex-wrap items-center gap-3 pt-3 border-t border-slate-200/60">
+                    <div class="flex items-center gap-1.5 text-[11px] font-extrabold text-slate-400 uppercase tracking-wider mr-1">
+                        <i data-lucide="filter" class="w-3.5 h-3.5 text-blue-500"></i> Filters:
                     </div>
-                    
-                    <select id="filter-editor" class="text-sm bg-slate-50 border border-slate-200/80 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:bg-white focus:border-blue-500 min-w-[160px] font-bold text-slate-700 shadow-sm transition-all appearance-none pr-10" style="background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2364748b%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 0.5rem center; background-size: 1.2em;">
+
+                    <!-- Filter Editor -->
+                    <select id="filter-editor" class="text-xs bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:bg-white focus:border-blue-500 min-w-[150px] font-bold text-slate-700 shadow-sm transition-all appearance-none pr-9" style="background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2364748b%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 0.5rem center; background-size: 1.1em;">
                         <option value="All">All Editors</option>
                     </select>
 
-                    <button onclick="downloadUnitExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl transition-all shadow-sm hover:shadow-md flex items-center gap-2 whitespace-nowrap text-sm font-bold" title="Download Records for this Folder to Excel">
-                        <i data-lucide="download" class="w-4 h-4"></i>
-                        <span class="hidden md:inline">Download Excel</span>
+                    <!-- Filter Status -->
+                    <select id="filter-status" class="text-xs bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:bg-white focus:border-blue-500 min-w-[145px] font-bold text-slate-700 shadow-sm transition-all appearance-none pr-9" style="background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2364748b%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 0.5rem center; background-size: 1.1em;">
+                        <option value="All">All Status</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Complete">Complete</option>
+                        <option value="Awaiting approval">Awaiting approval</option>
+                        <option value="Approve">Approve</option>
+                    </select>
+
+                    <!-- Filter Harvest Date -->
+                    <select id="filter-harvest" class="text-xs bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:bg-white focus:border-blue-500 min-w-[150px] font-bold text-slate-700 shadow-sm transition-all appearance-none pr-9" style="background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2364748b%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 0.5rem center; background-size: 1.1em;">
+                        <option value="All">All Harvest Dates</option>
+                    </select>
+
+                    <!-- Filter Error Tag -->
+                    <select id="filter-error-tag" class="text-xs bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:bg-white focus:border-blue-500 min-w-[140px] font-bold text-slate-700 shadow-sm transition-all appearance-none pr-9" style="background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2364748b%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 0.5rem center; background-size: 1.1em;">
+                        <option value="All">All Error Tags</option>
+                    </select>
+
+                    <!-- Filter Duplicate Only -->
+                    <label for="filter-duplicate" class="inline-flex items-center gap-2 text-xs font-bold text-amber-800 bg-yellow-50 hover:bg-yellow-100 border border-yellow-300 rounded-xl px-3.5 py-2 cursor-pointer transition-all shadow-sm select-none">
+                        <input type="checkbox" id="filter-duplicate" class="w-3.5 h-3.5 accent-amber-500 rounded cursor-pointer">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
+                        <span>Duplicate Only</span>
+                    </label>
+
+                    <!-- Butang Reset Filter -->
+                    <button id="btn-reset-filters" onclick="resetAllFilters()" class="ml-auto text-xs font-bold text-slate-500 hover:text-red-600 bg-slate-100 hover:bg-red-50 border border-slate-200 hover:border-red-200 rounded-xl px-3.5 py-2 transition-all flex items-center gap-1.5" title="Reset All Filters">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
                     </button>
                 </div>
             </div>
@@ -814,6 +856,10 @@
             tbody: document.getElementById('table-body'),
             search: document.getElementById('search-input'),
             filterEditor: document.getElementById('filter-editor'),
+            filterStatus: document.getElementById('filter-status'),
+            filterHarvest: document.getElementById('filter-harvest'),
+            filterErrorTag: document.getElementById('filter-error-tag'),
+            filterDuplicate: document.getElementById('filter-duplicate'),
             toast: document.getElementById('toast'),
             toastMsg: document.getElementById('toast-msg'),
             btnPrev: document.getElementById('btn-prev'),
@@ -905,6 +951,33 @@
             return isItemBacklog(r.Bahan);
         }
 
+        // Fungsi pembantu: Ekstrak senarai 3-digit tag ralat daripada teks MARC/Error List
+        function extractErrorTagsFromBahan(text) {
+            if (!text) return [];
+            let cleanText = text.startsWith("'") ? text.substring(1) : text;
+            const errBlockMatch = cleanText.match(/error list:\s*([\s\S]*?)(?=LEADER|=LDR|LDR|$)/i);
+            if (!errBlockMatch) return [];
+
+            let errText = errBlockMatch[1];
+            let tags = [];
+            let jsonMatch = errText.match(/\[\s*\{[\s\S]*\}\s*\]/);
+            if (jsonMatch) {
+                try {
+                    let errors = JSON.parse(jsonMatch[0].replace(/&quot;/g, '"'));
+                    errors.forEach(e => {
+                        let t = (e.tag || '').substring(0, 3).toUpperCase();
+                        if (t.length === 3) tags.push(t);
+                    });
+                } catch (e) {}
+            }
+
+            let rawTags = errText.match(/(?:^|\b)([0-9][0-9Xx]{2})(?=[^\w]|$)/gi);
+            if (rawTags) {
+                rawTags.forEach(t => tags.push(t.trim().toUpperCase()));
+            }
+            return [...new Set(tags)];
+        }
+
         function mapIncomingRecord(r) {
             return {
                 RowIdx: r.RowIdx,
@@ -982,6 +1055,7 @@
                         
                         updateKPIs();
                         updateFolderCounts();
+                        populateFilters();
                         document.getElementById('total-loaded').textContent = tableData.length.toLocaleString();
                         
                         if (activeUnit) {
@@ -1032,6 +1106,20 @@
             applyFilters();
         }
 
+        function resetFilterInputs() {
+            DOM.search.value = '';
+            DOM.filterEditor.value = 'All';
+            if (DOM.filterStatus) DOM.filterStatus.value = 'All';
+            if (DOM.filterHarvest) DOM.filterHarvest.value = 'All';
+            if (DOM.filterErrorTag) DOM.filterErrorTag.value = 'All';
+            if (DOM.filterDuplicate) DOM.filterDuplicate.checked = false;
+        }
+
+        function resetAllFilters() {
+            resetFilterInputs();
+            applyFilters(false);
+        }
+
         function showUnit(unitName) {
             activeUnit = unitName;
             DOM.dashboardView.classList.add('hidden');
@@ -1062,20 +1150,17 @@
                 if (unitName === 'UPK' || unitName === 'UPKK' || unitName === 'UPMD') {
                     unitTabs.classList.remove('hidden');
                     unitTabs.classList.add('flex');
-                    DOM.search.value = '';
-                    DOM.filterEditor.value = 'All';
+                    resetFilterInputs();
                     switchTab('tasks'); 
                 } else {
                     unitTabs.classList.add('hidden');
                     unitTabs.classList.remove('flex');
                     currentTab = 'tasks';
-                    DOM.search.value = '';
-                    DOM.filterEditor.value = 'All';
+                    resetFilterInputs();
                     applyFilters();
                 }
             } else {
-                DOM.search.value = '';
-                DOM.filterEditor.value = 'All';
+                resetFilterInputs();
                 applyFilters();
             }
         }
@@ -1165,19 +1250,94 @@
             const validStaff = listEditors.filter(e => e !== 'Sistem' && e !== 'Library admin');
             dynamicEditors = validStaff; 
 
+            const prevEditor = DOM.filterEditor ? DOM.filterEditor.value : 'All';
             DOM.filterEditor.innerHTML = '<option value="All">All Editors</option>';
             dynamicEditors.forEach(ed => {
                 DOM.filterEditor.insertAdjacentHTML('beforeend', `<option value="${ed}">${ed}</option>`);
             });
+            if (prevEditor && Array.from(DOM.filterEditor.options).some(o => o.value === prevEditor)) {
+                DOM.filterEditor.value = prevEditor;
+            }
+
+            // Jana senarai Tarikh Harvest unik (disusun dari paling baharu ke lama)
+            if (DOM.filterHarvest) {
+                const prevHarvest = DOM.filterHarvest.value || 'All';
+                const harvestSet = new Set();
+                tableData.forEach(r => {
+                    const hd = String(r['DATE HARVEST'] || '').trim();
+                    if (hd && hd !== '-') harvestSet.add(hd);
+                });
+                const sortedHarvest = Array.from(harvestSet).sort((a, b) => {
+                    const toNum = (d) => {
+                        const p = d.split('/');
+                        return p.length === 3 ? parseInt(p[2] + p[1].padStart(2, '0') + p[0].padStart(2, '0')) : 0;
+                    };
+                    return toNum(b) - toNum(a);
+                });
+
+                DOM.filterHarvest.innerHTML = '<option value="All">All Harvest Dates</option>';
+                sortedHarvest.forEach(dt => {
+                    DOM.filterHarvest.insertAdjacentHTML('beforeend', `<option value="${dt}">${dt}</option>`);
+                });
+                if (Array.from(DOM.filterHarvest.options).some(o => o.value === prevHarvest)) {
+                    DOM.filterHarvest.value = prevHarvest;
+                }
+            }
+
+            // Jana senarai Jenis Tag Ralat unik (cth: 100, 245, 090)
+            if (DOM.filterErrorTag) {
+                const prevTag = DOM.filterErrorTag.value || 'All';
+                const tagSet = new Set();
+                tableData.forEach(r => {
+                    extractErrorTagsFromBahan(r.Bahan).forEach(t => tagSet.add(t));
+                });
+                const sortedTags = Array.from(tagSet).sort();
+
+                DOM.filterErrorTag.innerHTML = '<option value="All">All Error Tags</option>';
+                sortedTags.forEach(tag => {
+                    DOM.filterErrorTag.insertAdjacentHTML('beforeend', `<option value="${tag}">Tag ${tag}</option>`);
+                });
+                if (Array.from(DOM.filterErrorTag.options).some(o => o.value === prevTag)) {
+                    DOM.filterErrorTag.value = prevTag;
+                }
+            }
         }
 
         function applyFilters(preservePage = false) {
             const search = DOM.search.value.toLowerCase();
             const editor = DOM.filterEditor.value;
+            const statusFilter = DOM.filterStatus ? DOM.filterStatus.value : 'All';
+            const harvestFilter = DOM.filterHarvest ? DOM.filterHarvest.value : 'All';
+            const errorTagFilter = DOM.filterErrorTag ? DOM.filterErrorTag.value : 'All';
+            const duplicateOnly = DOM.filterDuplicate ? DOM.filterDuplicate.checked : false;
+
+            // Kira ID berulang sekali sahaja jika penapis Duplicate diaktifkan
+            let duplicateIdSet = null;
+            if (duplicateOnly) {
+                const counts = {};
+                tableData.forEach(r => {
+                    if (r.IdRekod) counts[r.IdRekod] = (counts[r.IdRekod] || 0) + 1;
+                });
+                duplicateIdSet = new Set(Object.keys(counts).filter(id => counts[id] > 1));
+            }
 
             filteredData = tableData.filter(row => {
-                const matchSearch = (row.Bahan?.toLowerCase().includes(search) || row.Editor?.toLowerCase().includes(search));
+                const matchSearch = (
+                    row.Bahan?.toLowerCase().includes(search) ||
+                    row.Editor?.toLowerCase().includes(search) ||
+                    row.IdRekod?.toLowerCase().includes(search)
+                );
                 const matchEditor = editor === 'All' || row.Editor === editor;
+
+                let matchStatus = true;
+                if (statusFilter === 'Pending') matchStatus = (row.Status === 'Pending');
+                else if (statusFilter === 'Complete') matchStatus = (row.Status === 'Complete');
+                else if (statusFilter === 'Awaiting approval') matchStatus = (row.FinalDet === 'Awaiting approval');
+                else if (statusFilter === 'Approve') matchStatus = (row.FinalDet === 'Approve');
+
+                const matchHarvest = harvestFilter === 'All' || String(row['DATE HARVEST'] || '').trim() === harvestFilter;
+                const matchErrorTag = errorTagFilter === 'All' || extractErrorTagsFromBahan(row.Bahan).includes(errorTagFilter);
+                const matchDuplicate = !duplicateOnly || (row.IdRekod && duplicateIdSet.has(row.IdRekod));
                 
                 let matchUnit = false;
                 const isFragment = !isValidRecord(row.Bahan);
@@ -1201,7 +1361,7 @@
                     }
                 }
                 
-                return matchSearch && matchEditor && matchUnit;
+                return matchSearch && matchEditor && matchStatus && matchHarvest && matchErrorTag && matchDuplicate && matchUnit;
             });
             
             if (activeUnit === 'Complete') {
@@ -1228,6 +1388,10 @@
 
         DOM.search.addEventListener('input', () => applyFilters(false));
         DOM.filterEditor.addEventListener('change', () => applyFilters(false));
+        DOM.filterStatus?.addEventListener('change', () => applyFilters(false));
+        DOM.filterHarvest?.addEventListener('change', () => applyFilters(false));
+        DOM.filterErrorTag?.addEventListener('change', () => applyFilters(false));
+        DOM.filterDuplicate?.addEventListener('change', () => applyFilters(false));
 
         function renderTable() {
             const tableContainer = document.querySelector('.overflow-auto.bg-white');
@@ -1260,7 +1424,7 @@
             }).length;
 
             let baseTitle = '';
-            if (activeUnit === 'Item') baseTitle = 'THESIS KKM (UPKK)';
+            if (activeUnit === 'Item') baseTitle = 'THESIS KKM';
             else if (activeUnit === 'Quarantine') baseTitle = 'QUARANTINE (System Confused)';
             else if (activeUnit === 'Complete') baseTitle = 'COMPLETED ARCHIVE';
             else baseTitle = `Unit ${activeUnit}`;
