@@ -11,8 +11,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- FontAwesome for Icons (Design Baharu) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Lucide Icons (CDN jsDelivr lebih stabil daripada unpkg) -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
     <!-- SheetJS dengan sokongan Style (xlsx-js-style) -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 
@@ -869,7 +869,16 @@
             appLoader: document.getElementById('app-loader')
         };
 
-        lucide.createIcons();
+        // Fungsi selamat untuk melukis ikon Lucide (elak sistem sangkut loading jika CDN ikon terganggu)
+        function safeCreateIcons() {
+            try {
+                if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                    window.lucide.createIcons();
+                }
+            } catch (e) {}
+        }
+
+        safeCreateIcons();
 
         function normalizeEditorName(rawName) {
             if (!rawName) return 'Sistem';
@@ -1548,7 +1557,7 @@
 
             if (tableContainer) tableContainer.scrollTop = currentScroll;
             
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         DOM.btnPrev.addEventListener('click', () => {
@@ -1952,7 +1961,7 @@
                 btn.innerHTML = '<i data-lucide="key" class="w-5 h-5"></i> ENABLE ADMIN EDIT MODE';
                 showToast("Admin Edit Mode Disabled.", "success");
             }
-            lucide.createIcons();
+            safeCreateIcons();
             closeModal('admin-modal');
             renderTable(); 
         });
@@ -2364,7 +2373,7 @@
                     </div>
                 </div>
             `;
-            lucide.createIcons();
+            safeCreateIcons();
         }
 
         function downloadStatsCSV() {
